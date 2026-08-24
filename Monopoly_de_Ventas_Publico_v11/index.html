@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monopoly de Ventas — Multi Proyectos</title><style>
+:root{--bg:#03141f;--panel:#07283a;--gold:#f3bd16;--cream:#f7efd9;--ink:#10161a;--muted:#b8cbd2;--blue:#0c4560}
+*{box-sizing:border-box}body{margin:0;color:#fff;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(circle at 50% 30%,#0c4057 0,#031923 58%,#010a10 100%)}button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:1700px;margin:auto;padding:10px}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}.top h1{margin:0;color:#ffd329;font-size:clamp(23px,3vw,39px);text-transform:uppercase}.top p{margin:2px 0;color:var(--muted)}.actions{display:flex;gap:6px;flex-wrap:wrap}.btn{background:#103447;color:#fff;border:1px solid #d2a400;border-radius:8px;padding:8px 12px;font-weight:900}.btn.primary{background:#e5b000;color:#06141c}.btn.danger{background:#8c2929}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:9px}.panel{background:#061e2c;border:2px solid #bd8d00;border-radius:12px;box-shadow:0 8px 25px #0007}.board-panel{padding:7px}
+.board{position:relative;display:grid;grid-template-columns:repeat(12,minmax(42px,1fr));grid-template-rows:repeat(12,minmax(55px,1fr));gap:4px;min-height:760px;padding:6px;background:#05273a;border:2px solid #9d7700;border-radius:10px;overflow:hidden}
+.board:before{content:"💳   💰   🎲   📈   🏆   💳   💰   🎲   📈   🏆";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8ab1be;opacity:.055;font-size:70px;font-weight:900;letter-spacing:20px;transform:rotate(-18deg) scale(1.4);white-space:nowrap;pointer-events:none;z-index:0}
+.cell{position:relative;z-index:2;background:var(--cream);color:var(--ink);border:2px solid #c39a25;border-radius:7px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 5px #0006;min-width:0}.cell .num{color:#fff;background:#19734b;text-align:center;font-size:17px;font-weight:1000;padding:3px}.cell .icon{text-align:center;font-size:24px;line-height:1;margin-top:2px}.cell .label{text-align:center;font-size:9px;line-height:1.04;font-weight:1000;padding:2px}.cell .ticket{text-align:center;font-size:7px;font-weight:1000;padding-bottom:3px}.money .num{background:#16814b}.break .num{background:#d99912}.lunch .num{background:#e88d0a}.exit .num{background:#166ea7}.surprise .num{background:#d23c38}.chance .num{background:#70458c}.cell.active{outline:4px solid #ffe33d;z-index:8;box-shadow:0 0 22px #ffe33d99}
+.token{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:29px;height:29px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;color:#fff;font-size:11px;font-weight:1000;box-shadow:0 2px 9px #000;z-index:10}
+.logo{position:relative;z-index:1;grid-column:2/12;grid-row:2/12;border:2px solid #a98000;border-radius:13px;background:linear-gradient(145deg,#062336,#0a3b51 55%,#052133);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}.logo:after{content:"PRODUCTOS FINANCIEROS  •  CRÉDITO  •  PROTECCIÓN  •  AHORRO  •  BENEFICIOS";position:absolute;inset:auto -15% 16%;transform:rotate(-14deg);font-size:25px;font-weight:1000;letter-spacing:3px;color:#9fc0c9;opacity:.06;white-space:nowrap}.monopoly{position:relative;background:#d52d23;color:white;border:5px solid #eee7d6;border-radius:8px;padding:7px 22px;font-size:clamp(27px,4.5vw,60px);font-weight:1000;text-shadow:3px 3px #8a1712;box-shadow:0 0 0 4px #86150f}.ribbon{position:relative;background:#dfa900;color:#06131b;font-weight:1000;font-size:clamp(19px,2.5vw,32px);padding:5px 30px;margin:16px 0 7px;transform:skew(-8deg);box-shadow:0 5px #765900}.sub{position:relative;color:#e9eef0;font-size:clamp(13px,1.8vw,22px);font-weight:1000}.tag{position:relative;margin-top:13px;color:#ffd42b;font-weight:1000;font-size:clamp(11px,1.5vw,18px)}.cards{position:relative;font-size:50px;margin-top:12px}
+.corner{position:absolute;z-index:7;width:130px;min-height:78px;background:#0b3448;border:2px solid #e1ad00;border-radius:9px;text-align:center;padding:7px;box-shadow:0 5px 12px #0008;cursor:default}.corner b{display:block;color:#ffd42c;font-size:14px}.corner span{display:block;font-size:10px;font-weight:900;line-height:1.1;margin-top:3px}.corner.start{top:10px;left:10px}.corner.jail{top:10px;right:10px}.corner.free{bottom:10px;left:10px}.corner.jail2{bottom:10px;right:10px}.corner.active{outline:4px solid #ffe33d;box-shadow:0 0 22px #ffe33d99}.corner .token{position:relative;left:50%;bottom:auto;transform:translateX(-50%);margin-top:5px}
+.sidebar{display:flex;flex-direction:column;gap:9px}.card{padding:10px}.card h3{margin:0 0 8px;color:#ffd329;text-transform:uppercase;font-size:16px}.formrow{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:6px}input,select{background:#061923;color:#fff;border:1px solid #486979;border-radius:8px;padding:8px;width:100%}.players{display:flex;flex-direction:column;gap:5px;margin-top:7px;max-height:185px;overflow:auto}.player{display:flex;gap:7px;align-items:center;background:#103b50;border-radius:7px;padding:7px}.dot{width:17px;height:17px;border-radius:50%;border:2px solid #fff;flex:none}.avatar{font-size:25px;width:34px;text-align:center}.player .info{flex:1}.player small{color:#bed1d6}
+.dice-stage{height:120px;position:relative;display:flex;align-items:center;justify-content:center;gap:18px;overflow:hidden;background:linear-gradient(#0b2b3b,#071c28);border-radius:9px}.die{width:72px;height:72px;background:#f8f0df;color:#10151a;border-radius:11px;display:grid;place-items:center;font-size:43px;font-weight:1000;box-shadow:0 7px 13px #0008}.die.roll{animation:fall .85s cubic-bezier(.2,.8,.3,1)}@keyframes fall{0%{transform:translateY(-130px) rotate(-280deg) scale(.75);opacity:.15}65%{transform:translateY(15px) rotate(40deg) scale(1.04)}82%{transform:translateY(-7px) rotate(-8deg)}100%{transform:translateY(0) rotate(0) scale(1);opacity:1}}
+.result{text-align:center;font-weight:1000;margin:7px 0}.reward{background:#103b50;border-radius:8px;padding:8px}.meter{height:11px;background:#0b1c26;border-radius:9px;overflow:hidden;margin:5px 0}.meter i{display:block;height:100%;background:#e6b300;width:0}.history{max-height:280px;overflow:auto}.reward-row{display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center;background:#103b50;border-radius:7px;padding:6px;margin:4px 0;font-size:11px}.reward-row.redeemed{text-decoration:line-through;opacity:.5}.meta{font-size:9px;color:#b9cbd1}.redeem{background:#e2af00;color:#06131a;border:0;border-radius:6px;padding:5px 7px;font-size:10px;font-weight:1000}.redeem.done{background:#4c6670;color:#fff}.goal{background:#103b50;border-radius:7px;padding:7px;margin:4px 0}.goal b{color:#ffd329}.sales-table{width:100%;border-collapse:collapse;font-size:11px}.sales-table th,.sales-table td{padding:5px;border-bottom:1px solid #245064;text-align:left}.sales-table th{color:#ffd329}.sales-table td:last-child{text-align:right;font-weight:1000}.notice{font-size:10px;color:#b7cbd2;margin-top:6px}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:100}.modal.show{display:flex}.modal-box{width:min(430px,92vw);background:#08283a;border:2px solid #d8a500;border-radius:14px;padding:20px;text-align:center;box-shadow:0 20px 60px #000}.modal-box h2{color:#ffd329;margin-top:0}.prize{font-size:42px;margin:10px}.sound{font-size:11px;color:#b8ccd3;margin-top:5px}
+@media(max-width:1150px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.board{min-height:680px}}@media(max-width:720px){.app{padding:5px}.sidebar{display:flex}.board{grid-template-columns:repeat(12,minmax(25px,1fr));grid-template-rows:repeat(12,minmax(43px,1fr));gap:2px;min-height:500px;padding:4px}.cell .num{font-size:11px;padding:2px}.cell .icon{font-size:15px}.cell .label{font-size:6px}.cell .ticket{font-size:5px}.token{width:21px;height:21px;font-size:9px}.corner{width:72px;min-height:55px;padding:4px}.corner b{font-size:9px}.corner span{font-size:6px}.corner.start{top:5px;left:5px}.corner.jail{top:5px;right:5px}.corner.free{bottom:5px;left:5px}.corner.jail2{bottom:5px;right:5px}.logo .monopoly{font-size:22px;border-width:3px;padding:4px 9px}.ribbon{font-size:12px;padding:4px 12px;margin:8px 0 4px}.sub{font-size:8px}.tag{font-size:7px}.cards{font-size:25px}}
+
+.projectbar{display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(150px,1fr) auto auto auto;gap:7px;align-items:end;margin-bottom:8px}.projectbar .field label{display:block;color:#ffd329;font-size:11px;font-weight:900;margin:0 0 3px}.projectbar .field small{color:#b7cbd2}.mode-badge{padding:9px 12px;border-radius:8px;background:#12435a;border:1px solid #487789;font-weight:900;text-align:center}.mode-badge.viewer{background:#4a3b11;color:#ffe28a;border-color:#c79718}.project-note{font-size:10px;color:#b8cbd2;margin-top:5px}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.money-setting{display:grid;grid-template-columns:1fr 1fr;gap:6px}.readonly{opacity:.62}.readonly input,.readonly select{pointer-events:none}.project-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:5px}.project-item{display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center;background:#103b50;border-radius:8px;padding:8px}.project-item.active{outline:2px solid #ffd329}.project-item .title{font-weight:1000}.project-item .sub{font-size:10px;color:#bfd0d6}.project-item button{font-size:10px;padding:6px 8px}.project-actions{display:flex;gap:5px;align-items:center}.project-actions .project-finish{background:#7c2525;border-color:#d2a400;color:#fff}.currency-pill{display:inline-block;padding:2px 6px;border-radius:5px;background:#0a2735;color:#ffd329;font-weight:900}.metric-card{background:#103b50;border-radius:8px;padding:8px;margin-top:7px}.metric-card b{color:#ffd329}.empty-project{padding:20px;text-align:center;color:#b9cbd2}.viewer-banner{background:#4a3b11;border:1px solid #c79818;color:#ffe49b;border-radius:8px;padding:8px;margin-bottom:7px;font-weight:900}.project-delete{background:#7c2525!important;border-color:#b64d4d!important}
+@media(max-width:1150px){.projectbar{grid-template-columns:1fr 1fr}.projectbar .wide{grid-column:1/-1}}@media(max-width:720px){.projectbar{grid-template-columns:1fr 1fr}.projectbar .wide{grid-column:1/-1}}
+
+.archive-summary{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px;font-size:12px;color:#dbe7eb}
+.archive-summary span{background:#082b3d;border-radius:6px;padding:5px}
+</style></head><body><div class="app">
+<header class="top"><div><h1>MONOPOLY DE VENTAS</h1><p id="subtitle">Productos financieros · metas mensuales · juego interactivo</p></div><div class="actions"><button class="btn" id="soundBtn">🔊 Sonido: ON</button><button class="btn danger" id="resetBtn">Reiniciar partida</button><button class="btn primary" id="rollBtn">🎲 Tirar dados</button></div></header>
+
+<section class="panel card projectbar" id="projectBar">
+  <div class="field wide"><label>PROYECTO ACTIVO</label><select id="projectSelect"></select><div class="project-note">Cada proyecto tiene sus propios jugadores, ventas, premios, meta y configuración.</div></div>
+  <div class="field"><label>Modo</label><div class="mode-badge" id="modeBadge">🎮 JUGANDO</div></div>
+  <button class="btn primary" id="newProjectBtn">＋ Nuevo proyecto</button>
+  <button class="btn" id="viewerBtn">👀 Ver como espectador</button>
+  <button class="btn" id="editBtn" style="display:none">🎮 Volver a jugar</button>
+</section>
+
+<div class="layout"><section class="panel board-panel">
+  <div id="viewerBanner" class="viewer-banner" style="display:none">👀 Estás viendo este proyecto como espectador. Puedes consultar el avance, pero no modificar la partida.</div>
+  <div class="board" id="board"></div><div class="notice">40 casillas numeradas 1–40. Se puede seguir jugando después de pasar la 40. Los premios se acumulan y se canjean desde el historial del agente.</div>
+</section>
+<aside class="sidebar">
+<div class="panel card"><h3>Configuración del proyecto</h3>
+  <div class="formrow"><input id="projectName" placeholder="Nombre del proyecto"><button class="btn primary" id="saveProjectBtn">Guardar</button></div>
+  <div class="metric-grid" style="margin-top:6px"><select id="metricType"><option value="cards">Meta por cantidad de tarjetas</option><option value="money">Meta por monto de dinero</option></select><select id="currency"><option value="USD">US$ Dólares</option><option value="CRC">₡ Colones costarricenses</option></select></div>
+  <div class="money-setting" style="margin-top:6px"><input id="month" type="month"><input id="target" type="number" min="1" step="0.01" placeholder="Meta mensual"></div>
+  <div class="formrow"><input id="ticketAverage" type="number" min="0.01" step="0.01" placeholder="Tiquete promedio"><span class="mode-badge" id="ticketUnit">ventas</span></div>
+  <div class="metric-card" id="projectSummary"></div>
+  <div class="project-list" id="projectList"></div>
+</div>
+<div class="panel card"><h3>Jugadores</h3><div class="formrow"><input id="playerName" placeholder="Nombre del agente"><button class="btn primary" id="addBtn">Añadir</button></div><div class="formrow"><select id="activePlayer"></select><button class="btn" id="ticketBtn">🎟️ Tiquete</button></div><div class="players" id="players"></div></div>
+<div class="panel card"><h3>Dados</h3><div class="dice-stage"><div class="die" id="d1">⚀</div><div class="die" id="d2">⚀</div></div><div class="result" id="rollResult">Listo para jugar</div><div class="reward" id="currentReward">Configura el proyecto y obtén tu tiquete promedio para tirar.</div><div class="sound">Sonidos: dados, beneficios, salida, cárcel y pase libre.</div></div>
+<div class="panel card"><h3>Historial por agente</h3><select id="historyPlayer"></select><div class="history" id="history"></div></div>
+<div class="panel card"><h3>Avance del proyecto</h3><table class="sales-table"><thead><tr><th>Agente</th><th id="salesHeader">Ventas</th><th>% meta</th></tr></thead><tbody id="salesBody"></tbody></table></div>
+<div class="panel card"><h3>Objetivos por porcentaje</h3><div class="goal"><b>70%</b> → Extra break 15 min</div><div class="goal"><b>80%</b> → Extra break 20 min</div><div class="goal"><b>90%</b> → Salida 30 min antes</div><div class="goal"><b>100%</b> → Salida 1 hora antes</div><div class="goal"><b>120%</b> → No venir sábados</div></div>
+</aside></div></div>
+<div class="modal" id="modal"><div class="modal-box"><h2 id="modalTitle">Proyecto</h2><div class="prize" id="modalPrize">🎯</div><p id="modalText"></p><button class="btn primary" id="closeModal">Continuar</button></div></div>
+<script>
+const rewards=[
+["money","1 Istmo dólar","💵"],["break","Break +5 min","☕"],["chance","Premio sorpresa","❓"],["lunch","Lunch +10 min","🍴"],["money","1 Istmo dólar","💵"],["exit","Salida 10 min antes","🚪"],["surprise","Premio sorpresa","🎁"],["break","Break +5 min","☕"],["money","2 Istmo dólares","💵"],["lunch","Lunch +10 min","🍴"],
+["chance","Premio sorpresa","❓"],["break","Break +5 min","☕"],["money","1 Istmo dólar","💵"],["surprise","Premio sorpresa","🎁"],["lunch","Lunch +10 min","🍴"],["chance","Premio sorpresa","❓"],["exit","Salida 10 min antes","🚪"],["chance","Premio sorpresa","❓"],["surprise","Premio sorpresa","🎁"],["money","2 Istmo dólares","💵"],
+["lunch","Lunch +10 min","🍴"],["money","1 Istmo dólar","💵"],["exit","Salida 10 min antes","🚪"],["break","Break +5 min","☕"],["money","3 Istmo dólares","💵"],["lunch","Lunch +10 min","🍴"],["exit","Salida 10 min antes","🚪"],["surprise","Premio sorpresa","🎁"],["chance","Premio sorpresa","❓"],["money","3 Istmo dólares","💵"],
+["break","Break +5 min","☕"],["money","2 Istmo dólares","💵"],["lunch","Lunch +10 min","🍴"],["surprise","Premio sorpresa","🎁"],["break","Break +5 min","☕"],["money","2 Istmo dólares","💵"],["chance","Premio sorpresa","❓"],["exit","Salida 10 min antes","🚪"],["money","1 Istmo dólar","💵"],["surprise","Premio sorpresa","🎁"]];
+const avatars=["🤠","🦸","🧙","🤖","👑","🦊","🐼","🐸","🐯","👽","🚀","🐻","🧑‍🚀","🧚","🦹","🧑‍🎤"];
+const colors=["#e53935","#1e88e5","#43a047","#8e44ad","#f39c12","#00a6a6","#d65f2b","#7c4dff"];
+let db=JSON.parse(localStorage.getItem("mv_projects_v5")||"null");
+let global=JSON.parse(localStorage.getItem("mv_global_v5")||"{}");
+let activeProjectId=localStorage.getItem("mv_active_project_v5")||null;
+let mode="play", active=-1, soundOn=global.sound!==false, audioCtx=null;
+const faces=["⚀","⚁","⚂","⚃","⚄","⚅"];
+function uid(){return "p_"+Date.now()+"_"+Math.random().toString(36).slice(2,8)}
+function blankProject(name="Nuevo proyecto") {return {id:uid(),name,metric:"cards",currency:"USD",month:new Date().toISOString().slice(0,7),target:100,ticketAverage:2,players:[]}}
+function migrate(){if(db&&db.projects)return;const oldP=JSON.parse(localStorage.getItem("mv_players_v4")||"[]");const oldS=JSON.parse(localStorage.getItem("mv_settings_v4")||"{}");const p=blankProject("Proyecto principal");p.target=Number(oldS.target||100);p.month=oldS.month||p.month;p.players=oldP.map(x=>({...x,pos:Math.min(43,Number(x.pos||0)+1),sales:Number(x.sales||0),history:x.history||[],avatar:x.avatar||avatars[0]}));db={projects:[p]};activeProjectId=p.id;saveDB()}
+let cloudSyncEnabled = location.protocol !== 'file:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+let cloudSyncTimer = null;
+let cloudSaving = false;
+async function syncState(){
+  if(!cloudSyncEnabled || cloudSaving || !db) return;
+  cloudSaving=true;
+  try{
+    await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({projects:db.projects,finished:JSON.parse(localStorage.getItem('mv_finished_projects_v5')||'[]'),activeProjectId})});
+  }catch(e){ console.warn('No se pudo sincronizar con el servidor',e); }
+  finally{cloudSaving=false;}
+}
+function saveDB(){localStorage.setItem("mv_projects_v5",JSON.stringify(db));localStorage.setItem("mv_global_v5",JSON.stringify({sound:soundOn}));localStorage.setItem("mv_active_project_v5",activeProjectId);syncState()}
+async function loadCloudState(){
+  if(!cloudSyncEnabled) return null;
+  try{
+    const r=await fetch('/api/state',{cache:'no-store'});
+    if(!r.ok) return null;
+    const data=await r.json();
+    if(data && Array.isArray(data.projects)){
+      localStorage.setItem('mv_projects_v5',JSON.stringify({projects:data.projects}));
+      localStorage.setItem('mv_finished_projects_v5',JSON.stringify(data.finished||[]));
+      if(data.activeProjectId) localStorage.setItem('mv_active_project_v5',data.activeProjectId);
+      return data;
+    }
+  }catch(e){ console.warn('Modo local: API no disponible',e); }
+  return null;
+}
+function project(){return db.projects.find(p=>p.id===activeProjectId)||db.projects[0]}
+function fmt(v){
+  const n=Number(v||0);
+  const pr=(db&&db.projects&&db.projects.length)?project():null;
+  const digits=(pr&&pr.metric==="money")?2:0;
+  const base=n.toLocaleString("es-CR",{minimumFractionDigits:digits,maximumFractionDigits:digits});
+  if(pr&&pr.metric==="money") return (pr.currency==="CRC"?"₡":"US$ ")+base;
+  return base;
+}
+function pct(p){
+  const pr=project();
+  const target=Number(pr&&pr.target||0);
+  return target>0?Math.round((Number(p.sales||0)/target)*100):0;
+}
+function save(){saveDB()}
+function init(){migrate();if(!activeProjectId||!project())activeProjectId=db.projects[0].id;active=project().players.length?0:-1;document.getElementById("soundBtn").textContent=soundOn?"🔊 Sonido: ON":"🔇 Sonido: OFF";renderAll();if(cloudSyncEnabled){clearInterval(cloudSyncTimer);cloudSyncTimer=setInterval(async()=>{try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)return;const remote=await r.json();if(remote&&Array.isArray(remote.projects)){const current=JSON.stringify(db.projects);const incoming=JSON.stringify(remote.projects);if(current!==incoming){db={projects:remote.projects};activeProjectId=remote.activeProjectId||db.projects[0]?.id;localStorage.setItem('mv_projects_v5',JSON.stringify(db));localStorage.setItem('mv_active_project_v5',activeProjectId||'');renderAll()}}}catch(e){}},3000)}}
+async function boot(){await loadCloudState();init()}
+
+function gridPos(i){if(i<10)return[1,i+2];if(i<20)return[i-8,12];if(i<30)return[12,31-i];return[41-i,1]}
+function routeLabel(pos){const n=Number(pos||0);if(n===0)return "SALIDA";if(n===11)return "CÁRCEL";if(n===22)return "PASE LIBRE";if(n===33)return "CÁRCEL";if(n>=1&&n<=10)return `Casilla ${n}`;if(n>=12&&n<=21)return `Casilla ${n-1}`;if(n>=23&&n<=32)return `Casilla ${n-2}`;if(n>=34&&n<=43)return `Casilla ${n-3}`;return "SALIDA"}
+function routeNumber(pos){const n=Number(pos||0);if(n>=1&&n<=10)return n;if(n>=12&&n<=21)return n-1;if(n>=23&&n<=32)return n-2;if(n>=34&&n<=43)return n-3;return null}
+function renderBoard(){const b=document.getElementById("board");b.innerHTML="";rewards.forEach((r,i)=>{const e=document.createElement("div");e.className="cell "+r[0];const [row,col]=gridPos(i);e.style.gridRow=row;e.style.gridColumn=col;e.dataset.index=i;e.dataset.route=i<10?i+1:i<20?i+2:i<30?i+3:i+4;e.innerHTML=`<div class="num">${i+1}</div><div class="icon">${r[2]}</div><div class="label">${r[1]}</div><div class="ticket">TIQUETE</div>`;b.appendChild(e)});const logo=document.createElement("div");logo.className="logo";logo.innerHTML='<div class="monopoly">MONOPOLY</div><div class="ribbon">DE VENTAS</div><div class="sub">PRODUCTOS FINANCIEROS</div><div class="cards">💳 💰 📈</div><div class="tag">CRÉDITO · PROTECCIÓN · AHORRO · BENEFICIOS</div>';b.appendChild(logo);addCorners();renderTokens()}
+function addCorners(){const b=document.getElementById("board");const cs=[["corner start","🚪","SALIDA","Pasa por la salida y gana 2 Istmo$",0],["corner jail","⛓️","CÁRCEL","Castigo: vender 5 min de pie",11],["corner free","⭐","PASE LIBRE","Sigue participando",22],["corner jail2","⛓️","CÁRCEL","Castigo: vender 5 min de pie",33]];cs.forEach(x=>{const d=document.createElement("div");d.className=x[0];d.dataset.route=x[4];d.innerHTML=`<b>${x[1]} ${x[2]}</b><span>${x[3]}</span>`;b.appendChild(d)})}
+function renderTokens(){document.querySelectorAll(".token").forEach(x=>x.remove());document.querySelectorAll(".cell,.corner").forEach(x=>x.classList.remove("active"));const ps=project().players;ps.forEach((p,i)=>{const route=Number(p.pos||0);const c=document.querySelector(`[data-route="${route}"]`);if(!c)return;const t=document.createElement("div");t.className="token";t.style.background=p.color||colors[i%colors.length];t.textContent=p.avatar||avatars[i%avatars.length];c.appendChild(t);if(i===active)c.classList.add("active")})}
+function renderProjectBar(){const sel=document.getElementById("projectSelect");sel.innerHTML="";db.projects.forEach(p=>sel.insertAdjacentHTML("beforeend",`<option value="${p.id}">${p.name}</option>`));sel.value=activeProjectId;const pr=project();document.getElementById("projectName").value=pr.name;document.getElementById("metricType").value=pr.metric;document.getElementById("currency").value=pr.currency;document.getElementById("month").value=pr.month;document.getElementById("target").value=pr.target;document.getElementById("ticketAverage").value=pr.ticketAverage;document.getElementById("ticketUnit").textContent=pr.metric==="cards"?"ventas / tiquete":"monto / tiquete";document.getElementById("salesHeader").textContent=pr.metric==="cards"?"Tarjetas":"Monto";document.getElementById("projectSummary").innerHTML=`<b>${pr.name}</b><br>Meta: <span class="currency-pill">${fmt(pr.target)}</span><br>Tiquete promedio: <span class="currency-pill">${fmt(pr.ticketAverage)}</span> por tiquete · ${pr.metric==="cards"?"meta por cantidad":"meta por dinero"}`;document.getElementById("modeBadge").textContent=mode==="play"?"🎮 JUGANDO":"👀 ESPECTADOR";document.getElementById("modeBadge").className="mode-badge "+(mode==="play"?"":"viewer");document.getElementById("viewerBanner").style.display=mode==="viewer"?"block":"none";document.getElementById("editBtn").style.display=mode==="viewer"?"inline-block":"none";setDisabled()}
+function renderProjectList(){const el=document.getElementById("projectList");el.innerHTML="";db.projects.forEach(p=>{const d=document.createElement("div");d.className="project-item "+(p.id===activeProjectId?"active":"");d.innerHTML=`<div><div class="title">${p.name}</div><div class="sub">${p.metric==="cards"?"Tarjetas":"Dinero"} · ${p.currency} · ${p.players.length} agentes · Meta ${fmt(p.target)}</div></div><div class="project-actions"><button class="btn" type="button">Entrar</button><button class="btn project-finish" type="button">🏁 Finalizar</button></div>`;const buttons=d.querySelectorAll("button");buttons[0].onclick=()=>switchProject(p.id);buttons[1].onclick=()=>finalizeProject(p.id);el.appendChild(d)})}
+function renderPlayers(){const pr=project(),list=document.getElementById("players"),sel=document.getElementById("activePlayer"),hs=document.getElementById("historyPlayer");list.innerHTML="";sel.innerHTML="";hs.innerHTML="";pr.players.forEach((p,i)=>{list.insertAdjacentHTML("beforeend",`<div class="player"><span class="dot" style="background:${p.color}"></span><span class="avatar">${p.avatar}</span><div class="info"><b>${p.name}</b><br><small>${routeLabel(p.pos)} · ${p.money||0} Istmo$ · ${fmt(p.sales)} · ${pct(p)}%</small></div></div>`);sel.insertAdjacentHTML("beforeend",`<option value="${i}">${p.avatar} ${p.name}</option>`);hs.insertAdjacentHTML("beforeend",`<option value="${i}">${p.avatar} ${p.name}</option>`)});if(active>=0){sel.value=active;hs.value=active}renderHistory();renderSales();renderTokens();save()}
+function renderHistory(){const el=document.getElementById("history");el.innerHTML="";const ps=project().players;if(!ps.length){el.innerHTML='<div class="notice">Añade un agente.</div>';return}const idx=Math.min(Number(document.getElementById("historyPlayer").value)||0,ps.length-1),p=ps[idx];if(!p.history?.length){el.innerHTML='<div class="notice">Este agente todavía no tiene premios.</div>';return}p.history.slice().reverse().forEach((h,j)=>{const real=p.history.length-1-j,row=document.createElement("div");row.className="reward-row "+(h.redeemed?"redeemed":"");row.innerHTML=`<div><b>${h.reward}</b><div class="meta">Casilla ${h.cell} · ${h.date}</div></div><button class="redeem ${h.redeemed?"done":""}">${h.redeemed?"✓ Canjeado":"Canjear"}</button>`;row.querySelector("button").onclick=()=>{if(mode!=="play")return;p.history[real].redeemed=!p.history[real].redeemed;save();renderHistory()};el.appendChild(row)})}
+function renderSales(){const body=document.getElementById("salesBody");body.innerHTML="";project().players.forEach(p=>{const percent=pct(p);body.insertAdjacentHTML("beforeend",`<tr><td>${p.avatar} ${p.name}</td><td>${fmt(p.sales)}</td><td>${percent}%<div class="meter"><i style="width:${Math.min(percent,120)/1.2}%"></i></div></td></tr>`)})}
+function setDisabled(){const playIds=["projectName","metricType","currency","month","target","ticketAverage","playerName","activePlayer","historyPlayer"];playIds.forEach(id=>{const e=document.getElementById(id);if(e)e.disabled=mode!=="play"});["saveProjectBtn","addBtn","ticketBtn","rollBtn","resetBtn"].forEach(id=>{const e=document.getElementById(id);if(e)e.disabled=mode!=="play"});document.getElementById("soundBtn").disabled=false}
+function updateProjectField(){const p=project();p.name=document.getElementById("projectName").value.trim()||p.name;p.metric=document.getElementById("metricType").value;p.currency=document.getElementById("currency").value;p.month=document.getElementById("month").value;p.target=Number(document.getElementById("target").value||0);p.ticketAverage=Number(document.getElementById("ticketAverage").value||0);save();renderAll()}
+function switchProject(id){activeProjectId=id;active=project().players.length?0:-1;mode="play";save();renderAll()}
+function newProject(){const name=prompt("Nombre del nuevo proyecto:");if(!name?.trim())return;const p=blankProject(name.trim());p.ticketAverage=2;db.projects.push(p);activeProjectId=p.id;active=-1;mode="play";save();renderAll()}
+function addPlayer(){if(mode!=="play")return;const input=document.getElementById("playerName"),name=input.value.trim();if(!name)return;const ps=project().players;const avatar=avatars[ps.length%avatars.length];ps.push({name,pos:0,money:0,sales:0,ticket:false,time:[],color:colors[ps.length%colors.length],avatar,history:[]});active=ps.length-1;input.value="";save();renderPlayers();openAvatarPicker(active)}
+function openAvatarPicker(i){if(mode!=="play")return;const chosen=prompt("Elige avatar: "+avatars.map((a,n)=>`${n+1} ${a}`).join("  "));const n=Number(chosen)-1;if(n>=0&&n<avatars.length){project().players[i].avatar=avatars[n];save();renderPlayers()}}
+function ticket(){if(mode!=="play")return;if(active<0)return alert("Añade un jugador primero.");const p=project().players[active],v=Number(project().ticketAverage||0);if(v<=0)return alert("Configura el tiquete promedio del proyecto.");p.ticket=true;p.sales=(p.sales||0)+v;save();renderPlayers()}
+function randomPrize(){return[["1 Istmo dólar","money",1],["2 Istmo dólares","money",2],["3 Istmo dólares","money",3],["Break extra +15 min","break",0],["Break extra +20 min","break",0],["Salida 30 min antes","exit",0],["Salida 1 hora antes","exit",0]][Math.floor(Math.random()*7)]}
+function applyReward(p,r){if(r[0]==="money")p.money=(p.money||0)+r[2];else p.time=(p.time||[]).concat(r[1])}
+function record(p,reward){p.history=(p.history||[]);p.history.push({reward,cell:routeLabel(p.pos),date:new Date().toLocaleString(),redeemed:false})}
+function ensureAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}
+function tone(freq,dur,type='sine',gain=.05,delay=0){if(!soundOn)return;ensureAudio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,audioCtx.currentTime+delay);g.gain.exponentialRampToValueAtTime(gain,audioCtx.currentTime+delay+.01);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+delay+dur);o.connect(g).connect(audioCtx.destination);o.start(audioCtx.currentTime+delay);o.stop(audioCtx.currentTime+delay+dur+.02)}
+function diceSound(){if(!soundOn)return;ensureAudio();[0,.12,.24,.36].forEach(d=>tone(170+Math.random()*100,.07,'square',.035,d));tone(430,.12,'triangle',.07,.5)}
+function benefitSound(kind){if(!soundOn)return;if(kind==='jail'){tone(120,.18,'sawtooth',.08);tone(90,.3,'sawtooth',.07,.2)}else if(kind==='start'){tone(520,.12,'triangle',.08);tone(700,.18,'triangle',.08,.13)}else if(kind==='free'){tone(500,.12,'sine',.07);tone(650,.16,'sine',.07,.12);tone(820,.2,'sine',.08,.25)}else{tone(350,.1,'triangle',.06);tone(550,.18,'triangle',.06,.12)}}
+function roll(){if(mode!=="play")return;if(active<0)return alert("Añade un jugador primero.");const p=project().players[active];if(!p.ticket)return alert("Primero obtén el tiquete promedio.");p.ticket=false;ensureAudio();diceSound();const a=Math.floor(Math.random()*6)+1,b=Math.floor(Math.random()*6)+1,sum=a+b;const d1=document.getElementById("d1"),d2=document.getElementById("d2");d1.classList.remove("roll");d2.classList.remove("roll");void d1.offsetWidth;d1.classList.add("roll");d2.classList.add("roll");const raw=(p.pos||0)+sum,passed=raw>=44;p.pos=raw%44;let messages=[];if(passed){p.money=(p.money||0)+2;record(p,"Salida: +2 Istmo dólares");benefitSound("start");messages.push("🚪 PASASTE POR LA SALIDA: toma 2 Istmo dólares");}const rpos=routeNumber(p.pos);let rewardText=routeLabel(p.pos);if(p.pos===0){rewardText="Salida: +2 Istmo dólares";showModal("🚪 ¡Pasaste por la salida!","+2 Istmo dólares",`${p.name}, pasaste por la salida. Toma 2 Istmo dólares y continúa jugando.`)}else if(p.pos===11||p.pos===33){rewardText="Cárcel: vender 5 min de pie";p.time=(p.time||[]).concat("Vender 5 min de pie");record(p,rewardText);benefitSound("jail");showModal("⛓️ CÁRCEL","Vender 5 min de pie",`${p.name} cayó en la cárcel. Ese es el castigo de esta casilla.`)}else if(p.pos===22){rewardText="Pase libre: sigue participando";record(p,rewardText);benefitSound("free");showModal("⭐ PASE LIBRE","Sigue participando",`${p.name} cayó en pase libre. Sigue participando, sin castigo.`)}else{const r=rewards[rpos-1];rewardText=r[1];if(r[0]==="chance"||r[0]==="surprise"){const x=randomPrize();rewardText=x[0];applyReward(p,[x[1],x[0],x[2]]);benefitSound("surprise");showModal("🎁 Premio sorpresa",x[0],`${p.name} cayó en la casilla ${rpos}.`)}else{applyReward(p,r);benefitSound(r[0])}record(p,rewardText)}document.getElementById("rollResult").textContent=`🎲 ${a} + ${b} = ${sum} · ${p.name} → ${routeLabel(p.pos)}`;document.getElementById("currentReward").textContent=messages.length?`${messages.join(" · ")} · ${rewardText}`:`Le toca: ${rewardText}`;if(rpos===40)showModal("⭐ Casilla 40","Continúa jugando",`${p.name} llegó a la casilla 40. El juego no termina.`);save();renderPlayers()}
+function showModal(title,prize,text){document.getElementById("modalTitle").textContent=title;document.getElementById("modalPrize").textContent=prize;document.getElementById("modalText").textContent=text;document.getElementById("modal").classList.add("show")}
+function renderAll(){renderProjectBar();renderProjectList();renderBoard();renderPlayers()}
+document.getElementById("projectSelect").onchange=e=>switchProject(e.target.value);document.getElementById("newProjectBtn").onclick=newProject;document.getElementById("viewerBtn").onclick=()=>{mode="viewer";renderAll()};document.getElementById("editBtn").onclick=()=>{mode="play";renderAll()};document.getElementById("saveProjectBtn").onclick=updateProjectField;document.getElementById("metricType").onchange=()=>{document.getElementById("ticketUnit").textContent=document.getElementById("metricType").value==="cards"?"ventas / tiquete":"monto / tiquete"};document.getElementById("addBtn").onclick=addPlayer;document.getElementById("playerName").onkeydown=e=>{if(e.key==='Enter')addPlayer()};document.getElementById("ticketBtn").onclick=ticket;document.getElementById("rollBtn").onclick=roll;document.getElementById("activePlayer").onchange=e=>{active=Number(e.target.value);renderTokens()};document.getElementById("historyPlayer").onchange=renderHistory;document.getElementById("closeModal").onclick=()=>document.getElementById("modal").classList.remove("show");document.getElementById("soundBtn").onclick=()=>{soundOn=!soundOn;save();document.getElementById("soundBtn").textContent=soundOn?"🔊 Sonido: ON":"🔇 Sonido: OFF"};document.getElementById("resetBtn").onclick=()=>{if(mode!=="play")return;if(!confirm("¿Reiniciar SOLO este proyecto y borrar sus agentes, ventas, premios e historial?"))return;project().players=[];active=-1;save();renderAll()};
+boot();
+</script>
+<div id="musicBar" style="position:fixed;right:14px;bottom:14px;z-index:50;background:#082435;border:2px solid #c79500;border-radius:12px;padding:9px 11px;box-shadow:0 8px 25px #0009;display:flex;align-items:center;gap:8px">
+  <span>🎵</span><b style="font-size:12px">Game Show</b>
+  <button class="btn" id="musicToggle" style="padding:6px 9px">▶ Música</button>
+  <input id="musicVol" type="range" min="0" max="1" step=".05" value=".25" style="width:75px">
+</div>
+<audio id="bgMusic" src="musica_game_show.wav" loop preload="auto"></audio>
+<script>
+(function(){
+  const audio=document.getElementById('bgMusic');
+  const btn=document.getElementById('musicToggle');
+  const vol=document.getElementById('musicVol');
+  audio.volume=.25;
+  function startMusic(){
+    audio.play().then(()=>{btn.textContent='⏸ Música';}).catch(()=>{btn.textContent='▶ Música';});
+  }
+  btn.addEventListener('click',()=>{
+    if(audio.paused){startMusic();}else{audio.pause();btn.textContent='▶ Música';}
+  });
+  vol.addEventListener('input',()=>audio.volume=Number(vol.value));
+})();
+</script>
+
+
+<script>
+window.addEventListener('error', function(e){
+  const box=document.getElementById('jsError');
+  if(box){
+    box.style.display='block';
+    box.querySelector('[data-error]').textContent='No se pudo cargar una parte del juego. '+(e.message||'Error de JavaScript');
+  }
+});
+</script>
+<div id="jsError" style="display:none;position:fixed;inset:0;background:#061722ee;z-index:999;align-items:center;justify-content:center;padding:20px">
+  <div style="max-width:520px;background:#082435;border:2px solid #c79500;border-radius:14px;padding:22px;color:white;text-align:center">
+    <h2 style="color:#ffd333;margin-top:0">⚠️ No se pudo cargar el tablero</h2>
+    <p data-error>Revisa la carpeta del juego.</p>
+    <button class="btn primary" onclick="location.reload()">Recargar</button>
+  </div>
+</div>
+
+
+<style>
+.archive-panel{margin-top:10px;background:#071f2d;border:2px solid #c79500;border-radius:12px;padding:10px}
+.archive-panel h3{margin:0 0 8px;color:#ffd333;text-transform:uppercase;font-size:16px}.archive-list{max-height:220px;overflow:auto}.archive-item{background:#103447;border-radius:8px;padding:8px;margin:5px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}.archive-item b{color:#fff}.archive-item small{color:#b9c9cf;display:block;margin-top:2px}.archive-open{border:1px solid #c79500;background:#d9a600;color:#07131a;border-radius:6px;padding:5px 8px;font-weight:900}.archive-empty{color:#b9c9cf;font-size:12px;padding:5px}
+</style>
+<div class="archive-panel" id="archivePanel"><h3>🏁 Proyectos finalizados</h3><div class="archive-list" id="archiveList"></div></div>
+<script>
+(function(){
+const KEY='mv_finished_projects_v5', OLD='mv_project_archive_v1';
+function get(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
+function put(a){localStorage.setItem(KEY,JSON.stringify(a))}
+function esc(x){return String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function renderArchive(){const el=document.getElementById('archiveList');if(!el)return;const a=get();el.innerHTML=a.length?a.map((p,i)=>`<div class="archive-item"><div><b>${esc(p.name||'Proyecto')}</b><small>Finalizado: ${esc(p.archivedAt||'')}</small></div><button class="archive-open" type="button" data-restore="${i}">↩ Restaurar</button></div>`).join(''):'<div class="archive-empty">No hay proyectos finalizados.</div>';el.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>restore(Number(b.dataset.restore)))}
+function restore(i){const a=get(),p=a[i];if(!p)return;if(!confirm('¿Restaurar "'+(p.name||'Proyecto')+'" en proyectos activos?'))return;let db=JSON.parse(localStorage.getItem('mv_projects_v5')||'{"projects":[]}');if(!db.projects.some(x=>x.id===p.id)){delete p.archivedAt;p.status='activo';db.projects.push(p);localStorage.setItem('mv_projects_v5',JSON.stringify(db));localStorage.setItem('mv_active_project_v5',p.id)}a.splice(i,1);put(a);syncState();location.reload()}
+window.finalizeProject=function(id){let db=JSON.parse(localStorage.getItem('mv_projects_v5')||'{"projects":[]}');const idx=db.projects.findIndex(p=>p.id===id);if(idx<0){alert('No se encontró ese proyecto.');return}const p=db.projects[idx],name=p.name||'Proyecto sin nombre';if(!confirm('¿Finalizar "'+name+'"?\n\nSe quitará de proyectos activos y se conservará todo su historial.'))return;const copy=JSON.parse(JSON.stringify(p));copy.status='finalizado';copy.archivedAt=new Date().toLocaleString('es-CR');const a=get();a.unshift(copy);put(a);db.projects.splice(idx,1);if(db.projects.length)localStorage.setItem('mv_active_project_v5',db.projects[Math.min(idx,db.projects.length-1)].id);else localStorage.removeItem('mv_active_project_v5');localStorage.setItem('mv_projects_v5',JSON.stringify(db));syncState();alert('"'+name+'" fue finalizado y archivado correctamente.');location.reload()}
+// Migrate any archives made by older versions.
+try{const old=JSON.parse(localStorage.getItem(OLD)||'[]'),cur=get();if(old.length){const ids=new Set(cur.map(x=>x.id));old.forEach(p=>{if(!ids.has(p.id)){cur.push(p);ids.add(p.id)}});put(cur);localStorage.removeItem(OLD)}}catch(e){}
+document.addEventListener('DOMContentLoaded',renderArchive);
+})();
+</script>
+
+
+<style>
+#mvMusicControl{
+  display:flex;align-items:center;gap:7px;margin:6px 0 0;
+  font-size:12px;color:#dce8ec
+}
+#mvMusicToggle{
+  border:1px solid #c79500;border-radius:7px;padding:5px 9px;
+  background:#123d52;color:#fff;font-weight:900;cursor:pointer
+}
+#mvMusicToggle.active{background:#167044}
+#mvMusicVolume{width:80px}
+</style>
+<script>
+(function(){
+  let ctx=null, master=null, timer=null, playing=false, step=0;
+  const notes=[261.63,329.63,392.00,523.25,392.00,329.63,293.66,349.23];
+  function ensure(){
+    if(ctx)return;
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain();
+    master.gain.value=.055;
+    master.connect(ctx.destination);
+  }
+  function beat(){
+    if(!ctx||!playing)return;
+    const now=ctx.currentTime;
+    const osc=ctx.createOscillator(), gain=ctx.createGain();
+    osc.type='triangle';
+    osc.frequency.value=notes[step++%notes.length];
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(.22,now+.025);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+.24);
+    osc.connect(gain); gain.connect(master);
+    osc.start(now); osc.stop(now+.26);
+  }
+  function start(){
+    ensure();
+    if(ctx.state==='suspended')ctx.resume();
+    if(playing)return;
+    playing=true; beat(); timer=setInterval(beat,420);
+    const b=document.getElementById('mvMusicToggle');
+    if(b){b.textContent='🔊 Música ON';b.classList.add('active')}
+  }
+  function stop(){
+    playing=false;
+    if(timer){clearInterval(timer);timer=null}
+    const b=document.getElementById('mvMusicToggle');
+    if(b){b.textContent='🎵 Música OFF';b.classList.remove('active')}
+  }
+  function toggle(){playing?stop():start()}
+  function addControl(){
+    if(document.getElementById('mvMusicControl'))return;
+    const host=document.querySelector('#viewerBtn')?.parentElement
+      || document.querySelector('#finalizeProjectBtn')?.parentElement
+      || document.querySelector('header')
+      || document.body;
+    const wrap=document.createElement('div');
+    wrap.id='mvMusicControl';
+    wrap.innerHTML='<button id="mvMusicToggle" type="button">🎵 Música OFF</button><span>Game Show</span><input id="mvMusicVolume" type="range" min="0" max="100" value="55" title="Volumen">';
+    host.appendChild(wrap);
+    document.getElementById('mvMusicToggle').addEventListener('click',toggle);
+    document.getElementById('mvMusicVolume').addEventListener('input',e=>{
+      ensure(); if(master)master.gain.value=Number(e.target.value)/1000;
+    });
+    // Browser autoplay policies require a user gesture; start on the first click anywhere.
+    const unlock=()=>{
+      if(!playing)start();
+      document.removeEventListener('pointerdown',unlock);
+    };
+    document.addEventListener('pointerdown',unlock,{once:true});
+  }
+  document.addEventListener('DOMContentLoaded',addControl);
+})();
+</script>
+
+</body></html>

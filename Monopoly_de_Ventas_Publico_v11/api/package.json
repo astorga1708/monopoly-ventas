@@ -1,0 +1,10 @@
+{
+  "name": "monopoly-ventas-api",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.js",
+  "dependencies": {
+    "@azure/functions": "^4.7.2",
+    "@azure/data-tables": "^13.3.0"
+  }
+}

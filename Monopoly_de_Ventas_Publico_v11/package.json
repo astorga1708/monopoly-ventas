@@ -1,0 +1,23 @@
+{
+  "name": "monopoly-ventas",
+  "version": "1.0.0",
+  "description": "Monopoly de Ventas - aplicación local",
+  "main": "main.js",
+  "author": "Istmo Center",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable nsis"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.istmocenter.monopolyventas",
+    "productName": "Monopoly de Ventas",
+    "files": ["index.html", "musica_game_show.wav", "main.js", "package.json"],
+    "win": {"target": ["portable", "nsis"], "icon": ""},
+    "portable": {"artifactName": "Monopoly-de-Ventas-Portable.exe"},
+    "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true, "artifactName": "Monopoly-de-Ventas-Setup.exe"}
+  }
+}
